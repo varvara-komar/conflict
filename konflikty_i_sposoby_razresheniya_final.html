@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Конфликты и способы их разрешения</title>
+<style>
+  :root {
+    --bg: #0c0e12;
+    --surface: #151820;
+    --surface-2: #1c202b;
+    --border: #282e3d;
+    --text: #eef0f4;
+    --text-muted: #9aa2b1;
+    --accent: #e04f4f;
+    --accent-hover: #ef6262;
+    --accent-soft: rgba(224, 79, 79, 0.14);
+    --green: #3fb950;
+    --green-soft: rgba(63, 185, 80, 0.14);
+    --amber: #d29922;
+    --amber-soft: rgba(210, 153, 34, 0.14);
+    --radius: 16px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+  }
+
+  /* Navigation */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(12, 14, 18, 0.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .logo {
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .logo-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+
+  .nav-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover {
+    color: var(--text);
+  }
+
+  .nav-test-btn {
+    background: var(--accent) !important;
+    color: #fff !important;
+    padding: 8px 14px;
+    border-radius: 9px;
+    font-weight: 600 !important;
+  }
+
+  .nav-test-btn:hover {
+    background: var(--accent-hover) !important;
+  }
+
+  /* Layout */
+  .container {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  section {
+    padding: 64px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  section:last-of-type {
+    border-bottom: none;
+  }
+
+  .section-badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+  }
+
+  h2 {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 10px;
+  }
+
+  .section-sub {
+    color: var(--text-muted);
+    font-size: 16px;
+    margin-bottom: 32px;
+    max-width: 720px;
+  }
+
+  /* Hero */
+  .hero {
+    padding: 72px 0 64px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hero h1 {
+    font-size: clamp(30px, 5vw, 48px);
+    font-weight: 900;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    margin-bottom: 18px;
+    max-width: 820px;
+  }
+
+  .hero p {
+    font-size: 18px;
+    color: var(--text-muted);
+    max-width: 680px;
+    margin-bottom: 30px;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--accent);
+    color: #fff;
+    padding: 14px 24px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+
+  .btn-primary:hover {
+    background: var(--accent-hover);
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 14px 24px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-secondary:hover {
+    background: var(--surface-2);
+    border-color: #3e4659;
+  }
+
+  /* Tabs */
+  .tabs-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
+  .tab-btn {
+    background: var(--surface);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab-btn:hover {
+    color: var(--text);
+    background: var(--surface-2);
+  }
+
+  .tab-btn.active {
+    background: var(--accent-soft);
+    color: var(--text);
+    border-color: var(--accent);
+  }
+
+  .tab-panel {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+  }
+
+  .tab-panel.active {
+    display: block;
+    animation: fadeIn 0.25s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .panel-tag {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+
+  .panel-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+
+  .panel-text {
+    color: var(--text-muted);
+    margin-bottom: 20px;
+    font-size: 15px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .mini-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+  }
+
+  .mini-card h4 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+
+  .mini-card p, .mini-card li {
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+
+  .mini-card ul {
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .stat-highlight {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .callout {
+    background: var(--bg);
+    border-left: 3px solid var(--accent);
+    padding: 14px 18px;
+    border-radius: 0 10px 10px 0;
+    margin-top: 18px;
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+
+  .callout strong {
+    color: var(--text);
+  }
+
+  /* Slider Scale */
+  .scale-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+  }
+
+  .scale-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .scale-step-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .scale-zone-badge {
+    font-size: 13px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+
+  .zone-green { background: var(--green-soft); color: var(--green); }
+  .zone-amber { background: var(--amber-soft); color: var(--amber); }
+  .zone-red { background: var(--accent-soft); color: var(--accent); }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    height: 8px;
+    cursor: pointer;
+    margin-bottom: 10px;
+  }
+
+  .scale-numbers {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+  }
+
+  .scale-detail h3 {
+    font-size: 20px;
+    margin-bottom: 8px;
+  }
+
+  .scale-detail p {
+    color: var(--text-muted);
+    font-size: 15px;
+    margin-bottom: 14px;
+  }
+
+  /* Accordion */
+  .accordion {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .acc-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .acc-header {
+    width: 100%;
+    background: none;
+    border: none;
+    color: var(--text);
+    padding: 18px 22px;
+    text-align: left;
+    font-size: 16px;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+  }
+
+  .acc-header:hover {
+    background: var(--surface-2);
+  }
+
+  .acc-icon {
+    font-size: 20px;
+    color: var(--accent);
+    font-weight: 700;
+    transition: transform 0.2s;
+  }
+
+  .acc-item.open .acc-icon {
+    transform: rotate(45deg);
+  }
+
+  .acc-body {
+    display: none;
+    padding: 0 22px 20px;
+    color: var(--text-muted);
+    font-size: 15px;
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+  }
+
+  .acc-item.open .acc-body {
+    display: block;
+  }
+
+  .example-pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  .ex-bad {
+    background: var(--accent-soft);
+    border: 1px solid rgba(224, 79, 79, 0.35);
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  .ex-good {
+    background: var(--green-soft);
+    border: 1px solid rgba(63, 185, 80, 0.35);
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  /* CTA Test Banner */
+  .test-banner {
+    background: linear-gradient(135deg, #1b1519 0%, #151820 100%);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 36px 28px;
+    text-align: center;
+    margin-top: 20px;
+  }
+
+  .test-banner blockquote {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+    max-width: 640px;
+    margin: 12px auto 14px;
+  }
+
+  .test-banner p {
+    color: var(--text-muted);
+    max-width: 560px;
+    margin: 0 auto 24px;
+    font-size: 15px;
+  }
+
+  footer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: center;
+    padding: 32px 20px;
+    color: var(--text-muted);
+    font-size: 13px;
+    border-top: 1px solid var(--border);
+  }
+  footer strong { color: var(--text); font-size: 14px; }
+  footer span { color: var(--text-muted); }
+
+  :root {
+    --bg: #101820; --surface: #17232d; --surface-2: #20313d;
+    --border: #2b414e; --text: #edf4f5; --text-muted: #a9bac0;
+    --accent: #35b6a4; --accent-hover: #55cbbb;
+    --accent-soft: rgba(53,182,164,.14);
+    --green: #63c995; --green-soft: rgba(99,201,149,.14);
+    --amber: #e6b65c; --amber-soft: rgba(230,182,92,.14);
+  }
+  .quiz-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:26px; margin-top:18px; }
+  .quiz-card[hidden] { display:none !important; }
+  .quiz-intro-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:22px; }
+  .quiz-intro-grid div { background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:16px; text-align:center; }
+  .quiz-intro-grid strong,.quiz-intro-grid span { display:block; }
+  .quiz-intro-grid strong { font-size:21px; color:var(--accent); }
+  .quiz-intro-grid span { color:var(--text-muted); font-size:13px; }
+  .quiz-progress-row { display:flex; justify-content:space-between; gap:12px; color:var(--text-muted); font-size:13px; margin-bottom:10px; }
+  .quiz-progress { height:7px; background:var(--bg); border-radius:99px; overflow:hidden; margin-bottom:24px; }
+  .quiz-progress div { height:100%; width:0; background:var(--accent); transition:width .25s; }
+  .quiz-category { color:var(--accent); font-size:13px; font-weight:700; margin-bottom:8px; }
+  .quiz-question { font-size:21px; line-height:1.4; margin-bottom:18px; }
+  .quiz-options { display:grid; gap:10px; margin-bottom:18px; }
+  .quiz-option { text-align:left; width:100%; border:1px solid var(--border); background:var(--bg); color:var(--text); border-radius:11px; padding:14px 16px; cursor:pointer; font:inherit; }
+  .quiz-option:hover:not(:disabled) { border-color:var(--accent); background:var(--surface-2); }
+  .quiz-option:disabled { cursor:default; opacity:1; }
+  .quiz-option.correct { border-color:var(--green); background:var(--green-soft); }
+  .quiz-option.wrong { border-color:var(--accent); background:var(--accent-soft); }
+  .quiz-feedback { background:var(--bg); border-left:3px solid var(--accent); border-radius:0 10px 10px 0; padding:14px 16px; margin:0 0 18px; color:var(--text-muted); font-size:14px; }
+  .quiz-feedback strong { display:block; color:var(--text); margin-bottom:5px; }
+  .quiz-feedback.good { border-left-color:var(--green); }
+  .quiz-result-score { font-size:42px; font-weight:850; color:var(--accent); margin-bottom:8px; }
+  .quiz-review { display:grid; gap:10px; margin:20px 0; }
+  .quiz-review-item { border:1px solid var(--border); border-radius:10px; padding:13px 15px; font-size:14px; }
+  .quiz-review-item p { color:var(--text-muted); margin-top:5px; }
+  .phrase-table { display:grid; gap:10px; }
+  .phrase-row { display:grid; grid-template-columns:1fr 1.3fr; gap:12px; }
+  .phrase-bad,.phrase-good { border-radius:10px; padding:14px 16px; font-size:14px; }
+  .phrase-bad { background:var(--accent-soft); border:1px solid rgba(224,79,79,.3); }
+  .phrase-good { background:var(--green-soft); border:1px solid rgba(99,201,149,.3); }
+  @media(max-width:600px) { .quiz-intro-grid { grid-template-columns:1fr; } .phrase-row { grid-template-columns:1fr; } .quiz-card { padding:18px; } }
+
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="logo"><span class="logo-dot"></span>Анатомия конфликта</a>
+    <div class="nav-links">
+      <a href="#sec-nature">Природа и фазы</a>
+      <a href="#sec-cases">Реальные ситуации</a>
+      <a href="#sec-brain">Реакция мозга</a>
+      <a href="#sec-scale">Шкала ссоры</a>
+      <a href="#sec-styles">5 стратегий</a>
+      <a href="#sec-tools">Как помириться</a>
+      <a href="#sec-phrases">Шпаргалка</a>
+      <a href="#sec-test" class="nav-test-btn">Пройти тест</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container">
+    <span class="section-badge">Понятный гид по общению</span>
+    <h1>КОНФЛИКТЫ И СПОСОБЫ ИХ РАЗРЕШЕНИЯ</h1>
+    <p>
+      Разбираемся, почему возникают конфликты, как они развиваются и какие способы помогают найти решение.
+    </p>
+    <div class="hero-actions">
+      <a href="#sec-test" class="btn-primary">Перейти к тесту →</a>
+      <a href="#sec-nature" class="btn-secondary">Начать изучение</a>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- РАЗДЕЛ 1 -->
+  <section id="sec-nature">
+    <span class="section-badge">Раздел 01 • Основы</span>
+    <h2>Суть конфликта, формула ссоры и виды столкновений</h2>
+    <p class="section-sub">Нажимайте на вкладки ниже, чтобы разобраться, из-за чего рождается любой спор и как он развивается.</p>
+
+    <div class="tabs-bar" data-group="sec1">
+      <button class="tab-btn active" data-tab="s1-1">1. Суть и цифры</button>
+      <button class="tab-btn" data-tab="s1-2">2. Формула и 4 шага</button>
+      <button class="tab-btn" data-tab="s1-3">3. Спор внутри себя</button>
+      <button class="tab-btn" data-tab="s1-4">4. Спор двух людей</button>
+      <button class="tab-btn" data-tab="s1-5">5. Спор между группами</button>
+    </div>
+
+    <div class="tab-panel active" id="s1-1">
+      <div class="panel-tag">Главное о спорах</div>
+      <div class="panel-title">Что такое конфликт на самом деле?</div>
+      <p class="panel-text">
+        <strong>Конфликт</strong> — это обычное столкновение разных интересов, желаний, взглядов или целей. Само по себе несогласие — это не плохо: станет ли спор разрушительным или поможет решить проблему, зависит только от того, как люди поведут себя в первые секунды разговора.
+      </p>
+      <div class="grid-3">
+        <div class="mini-card"><h4>Конфликт — не обязательно ссора</h4><p>Разные интересы и взгляды могут стать началом полезного обсуждения, если стороны готовы слушать друг друга.</p></div>
+        <div class="mini-card"><h4>Повод — не всегда причина</h4><p>Резкое слово может запустить спор, но за ним нередко стоят накопившееся недовольство или неясные договорённости.</p></div>
+        <div class="mini-card"><h4>Важен способ общения</h4><p>Обсуждение конкретной проблемы помогает найти выход. Обвинения и переход на личности усиливают напряжение.</p></div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="s1-2">
+      <div class="panel-tag">Как разгорается спор</div>
+      <div class="panel-title">Формула взрыва: Конфликт = Накопленная проблема + Повод</div>
+      <p class="panel-text">
+        Ссора почти никогда не возникает на пустом месте. То, что кажется внезапным криком из-за пустяка, обычно проходит четыре понятных этапа:
+      </p>
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>Шаг 1. Скрытое напряжение</h4>
+          <p>Копятся невысказанные обиды, нет чётких договорённостей или не хватает общих ресурсов. Снаружи всё тихо, но внутри уже всё на взводе.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Шаг 2. Случайный повод (искра)</h4>
+          <p>Мелочь — опоздание, неудачная шутка или резкий тон — становится последней каплей. Важно помнить: повод — это НЕ главная причина, а только спусковой крючок.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Шаг 3. Открытая ссора</h4>
+          <p>Люди переходят к взаимным упрёкам. Настоящая причина забывается, а главной целью становится любой ценой доказать свою правоту и задеть другого.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Шаг 4. Тяжёлый осадок</h4>
+          <p>Даже когда крики стихли, без честного разговора остаётся обида — она становится топливом для следующей, ещё более сильной ссоры.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="s1-3">
+      <div class="panel-tag">Вид 1 • Внутри человека</div>
+      <div class="panel-title">Внутриличностный конфликт («Борьба внутри себя»)</div>
+      <p class="panel-text">
+        Это состояние, когда внутри одного человека сталкиваются два противоположных желания, правила или обязанности, и невозможно выбрать оба сразу.
+      </p>
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>Как это выглядит в жизни</h4>
+          <ul>
+            <li>Борьба между «хочу» и «надо» (например, хочется отдохнуть, но нужно готовиться к экзамену).</li>
+            <li>Постоянная усталость, раздражительность, откладывание дел и долгие сомнения.</li>
+            <li>Сложный выбор, где при любом решении приходится чем-то пожертвовать.</li>
+          </ul>
+        </div>
+        <div class="mini-card">
+          <h4>Чем это опасно для близких</h4>
+          <p>Когда человек не может разобраться со своими внутренними переживаниями, он часто не замечает этого и начинает срывать злость на семье, друзьях или коллегах.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="s1-4">
+      <div class="panel-tag">Вид 2 • Между людьми</div>
+      <div class="panel-title">Межличностный конфликт («Столкновение взглядов»)</div>
+      <p class="panel-text">
+        Самый частый вид конфликта — прямой спор двух или нескольких человек. Люди редко ссорятся из-за сухих фактов: обычно они спорят из-за того, что по-разному видят одну и ту же ситуацию.
+      </p>
+      <div class="mini-card">
+        <h4>Главные причины</h4>
+        <ul>
+          <li><strong>Недопонимание:</strong> слухи, недосказанность или разный смысл, который люди вкладывают в одни и те же слова.</li>
+          <li><strong>Борьба за ресурсы:</strong> спор из-за денег, свободного времени, внимания или права принимать решения.</li>
+          <li><strong>Разные привычки и границы:</strong> то, что для одного норма, для другого кажется неуважением.</li>
+        </ul>
+      </div>
+      <div class="callout">
+        <strong>Ловушка двойных стандартов:</strong> свои опоздания и ошибки мы оправдываем обстоятельствами («попал в пробку, не успел»), а точно такие же промахи другого человека объясняем его ленью или плохим характером.
+      </div>
+    </div>
+
+    <div class="tab-panel" id="s1-5">
+      <div class="panel-tag">Вид 3 • Между командами</div>
+      <div class="panel-title">Межгрупповой конфликт («Свои против чужих»)</div>
+      <p class="panel-text">
+        Противостояние между классами, отделами на работе, компаниями друзей или болельщиками. В такой ситуации человек начинает действовать так, как принято в его группе, даже если сам он мягче.
+      </p>
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>Как это запускается</h4>
+          <p>Достаточно разделить людей на две команды и устроить жёсткое соревнование, чтобы сразу включилось желание защищать «своих» и обвинять «чужих».</p>
+        </div>
+        <div class="mini-card">
+          <h4>Главная опасность</h4>
+          <p>Возникает эффект «свои — хорошие, чужие — плохие». Все поступки своей команды кажутся правильными, а в действиях другой стороны видят только подвох.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- РАЗДЕЛ 2 -->
+  <section id="sec-cases">
+    <span class="section-badge">Раздел 02 • Примеры из жизни</span>
+    <h2>Типовые ситуации: почему возникает ссора и как её решить</h2>
+    <p class="section-sub">Выберите знакомую ситуацию, чтобы увидеть скрытую причину и рабочее решение.</p>
+
+    <div class="tabs-bar" data-group="sec2">
+      <button class="tab-btn active" data-tab="s2-1">В команде / на учёбе</button>
+      <button class="tab-btn" data-tab="s2-2">В переписке</button>
+      <button class="tab-btn" data-tab="s2-3">В семье и отношениях</button>
+      <button class="tab-btn" data-tab="s2-4">Нарушение границ</button>
+    </div>
+
+    <div class="tab-panel active" id="s2-1">
+      <div class="panel-tag">Работа и учёба</div>
+      <div class="panel-title">Ситуация 1: Один тянет всё, а второй критикует в последний момент</div>
+      <div class="grid-3">
+        <div class="mini-card">
+          <h4>Что происходит</h4>
+          <p>До сдачи проекта остаются сутки. Один человек сделал почти всю работу, а второй молчал и в конце заявляет: «Мне всё не нравится, давай переделаем».</p>
+        </div>
+        <div class="mini-card">
+          <h4>Настоящая причина</h4>
+          <p>В самом начале не договорились, кто за какой кусок отвечает, когда проверять промежуточный результат и по каким правилам оценивать работу.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Как разрулить</h4>
+          <p>Перевести разговор в конкретные дела: <em>«Менять всё уже поздно. Если ты готов до 20:00 оформить слайды — давай разделим, если нет — сдаём как есть»</em>.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="s2-2">
+      <div class="panel-tag">Мессенджеры и чаты</div>
+      <div class="panel-title">Ситуация 2: Сухое «Ок.» в переписке кажется обидным</div>
+      <div class="grid-3">
+        <div class="mini-card">
+          <h4>Что происходит</h4>
+          <p>Вы пишете длинное душевное сообщение, а в ответ получаете короткое «Ок.» или «Понятно». Сразу кажется, что на вас злятся, и вы отвечаете резко.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Настоящая причина</h4>
+          <p>В тексте не слышно голоса и не видно лица. Когда мы переживаем, мозг сам «озвучивает» короткие ответы самым холодным и враждебным тоном.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Как разрулить</h4>
+          <p>Не выяснять отношения в чате. Лучше позвонить или спросить прямо: <em>«Мне показалось по сообщению, что ты расстроен. У нас всё нормально?»</em>.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="s2-3">
+      <div class="panel-tag">Семья и быт</div>
+      <div class="panel-title">Ситуация 3: Ссора из-за кружки превращается в список старых обид</div>
+      <div class="grid-3">
+        <div class="mini-card">
+          <h4>Что происходит</h4>
+          <p>Спор начинается из-за невымытой чашки или опоздания на 10 минут, но через пару минут в ход идут все обиды за последние два года («Ты всегда так!»).</p>
+        </div>
+        <div class="mini-card">
+          <h4>Настоящая причина</h4>
+          <p>Привычка молчать о мелком недовольстве, чтобы «не портить настроение». Невысказанные обиды копятся, пока последняя мелочь не переполняет чашу.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Как разрулить</h4>
+          <p>Остановить воспоминания и вернуться к сегодняшнему дню: обсуждать только одну конкретную ситуацию за раз и говорить о дискомфорте сразу.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="s2-4">
+      <div class="panel-tag">Личные границы</div>
+      <div class="panel-title">Ситуация 4: Вы делитесь проблемой, а ваши чувства обесценивают</div>
+      <div class="grid-3">
+        <div class="mini-card">
+          <h4>Что происходит</h4>
+          <p>Вы рассказываете о своих переживаниях, а в ответ слышите: «Да не выдумывай, ерунда какая-то, вот у меня проблемы так проблемы».</p>
+        </div>
+        <div class="mini-card">
+          <h4>Настоящая причина</h4>
+          <p>Обесценивание чужих чувств и непрошеные советы. Человек воспринимает такие слова как равнодушие и отвечает резкой защитой или злостью.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Как разрулить</h4>
+          <p>Заранее сказать, чего вы ждёте от разговора: <em>«Мне сейчас не нужен совет, как это исправить — мне просто важно выговориться и получить поддержку»</em>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- РАЗДЕЛ 3 -->
+  <section id="sec-brain">
+    <span class="section-badge">Раздел 03 • Психология в споре</span>
+    <h2>Как мозг реагирует на ссоры</h2>
+    <p class="section-sub">Несколько особенностей реакции на стресс объясняют, почему в напряжённом разговоре бывает трудно сохранять спокойствие.</p>
+    <div class="grid-2">
+      <div class="mini-card"><h4>01. Организм мобилизуется</h4><p>Во время сильного стресса учащается сердцебиение, меняется дыхание, а внимание сосредоточивается на источнике угрозы.</p></div>
+      <div class="mini-card"><h4>02. Сложнее думать гибко</h4><p>Сильное напряжение может мешать концентрации, рабочей памяти и контролю импульсов. Поэтому полезно не принимать решения на пике эмоций.</p></div>
+      <div class="mini-card"><h4>03. Неоднозначные слова легко понять неверно</h4><p>В переписке не слышно интонации и не видно выражения лица. Если мы уже расстроены, короткое сообщение проще истолковать негативно.</p></div>
+      <div class="mini-card"><h4>04. Пауза помогает восстановить контроль</h4><p>Небольшой перерыв, спокойное дыхание и возвращение к разговору позже помогают снизить напряжение. Универсального времени, подходящего всем, нет.</p></div>
+    </div>
+    <div class="callout"><strong>Интересный факт:</strong> социальное отвержение и физическая боль частично задействуют пересекающиеся мозговые системы. Поэтому неприятные слова могут переживаться очень остро — хотя это не означает, что мозг воспринимает их полностью одинаково с травмой.</div>
+  </section>
+
+  <!-- РАЗДЕЛ 4 -->
+  <section id="sec-scale">
+    <span class="section-badge">Раздел 04 • Интерактивная шкала</span>
+    <h2>9 ступеней развития конфликта</h2>
+    <p class="section-sub">Двигайте ползунок от 1 до 9, чтобы увидеть, как обычный спор превращается в тяжёлую ссору, и на каком шаге ещё можно легко остановиться.</p>
+
+    <div class="scale-box">
+      <div class="scale-top">
+        <span class="scale-step-label" id="scaleStepLabel">Ступень 1 из 9</span>
+        <span class="scale-zone-badge zone-green" id="scaleZoneBadge">Уровень I: Оба ещё могут выиграть</span>
+      </div>
+
+      <input type="range" id="escalationSlider" min="1" max="9" value="1">
+      <div class="scale-numbers">
+        <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span>
+      </div>
+
+      <div class="scale-detail">
+        <h3 id="scaleTitle">1. Упрямство и жёсткие позиции</h3>
+        <p id="scaleDesc">Появляется первое напряжение. Взгляды сталкиваются, люди начинают упираться и временно хуже слышат друг друга, но ещё верят, что всё можно решить спокойным разговором.</p>
+        <div class="callout" id="scaleAdvice">
+          <strong>Как остановить:</strong> на этом этапе достаточно спокойного разговора без упрёков и попытки понять, чего именно хочет другой человек.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- РАЗДЕЛ 5 -->
+  <section id="sec-styles">
+    <span class="section-badge">Раздел 05 • Тактика поведения</span>
+    <h2>Пять способов вести себя в конфликте</h2>
+    <p class="section-sub">Нажмите на любую стратегию, чтобы узнать, в чём её суть, когда она помогает и какие у неё минусы.</p>
+
+    <div class="tabs-bar" data-group="sec5">
+      <button class="tab-btn active" data-tab="s5-1">Сотрудничество</button>
+      <button class="tab-btn" data-tab="s5-2">Компромисс</button>
+      <button class="tab-btn" data-tab="s5-3">Соперничество</button>
+      <button class="tab-btn" data-tab="s5-4">Приспособление</button>
+      <button class="tab-btn" data-tab="s5-5">Избегание</button>
+    </div>
+
+    <div class="tab-panel active" id="s5-1">
+      <div class="panel-tag">Лучший вариант для важных отношений</div>
+      <div class="panel-title">Сотрудничество — поиск решения, которое устроит обоих</div>
+      <div class="grid-3">
+        <div class="mini-card">
+          <h4>В чём суть</h4>
+          <p>Люди вместе ищут новый вариант, который полностью учитывает главные интересы обеих сторон без обид и ущемлений.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Когда использовать</h4>
+          <p>Когда вам одинаково важны и хороший результат дела, и тёплые, доверительные отношения с человеком в будущем.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Какие есть минусы</h4>
+          <p>Требует много времени, терпения и готовности обеих сторон спокойно слушать друг друга.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="s5-2">
+      <div class="panel-tag">Быстрое решение</div>
+      <div class="panel-title">Компромисс — взаимные уступки «50 на 50»</div>
+      <div class="grid-3">
+        <div class="mini-card">
+          <h4>В чём суть</h4>
+          <p>Каждый отказывается от части своих желаний, чтобы быстро закрыть спор и разойтись мирно.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Когда использовать</h4>
+          <p>Когда решение нужно принять быстро, времени на долгие обсуждения нет, а силы сторон примерно равны.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Какие есть минусы</h4>
+          <p>Никто не получает желаемого полностью — через какое-то время недовольство может вернуться снова.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="s5-3">
+      <div class="panel-tag">Продавливание своего</div>
+      <div class="panel-title">Соперничество — «Прав только я»</div>
+      <div class="grid-3">
+        <div class="mini-card">
+          <h4>В чём суть</h4>
+          <p>Жёсткое отстаивание только своей позиции за счёт давления, громкого голоса, статуса или силы.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Когда использовать</h4>
+          <p>Только в экстренных ситуациях, когда нет времени спорить и речь идёт о безопасности или срочном спасении дела.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Какие есть минусы</h4>
+          <p>Разрушает доверие: проигравший затаит обиду и при первой возможности перестанет помогать.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="s5-4">
+      <div class="panel-tag">Уступка другому</div>
+      <div class="panel-title">Приспособление — отказ от своих интересов ради мира</div>
+      <div class="grid-3">
+        <div class="mini-card">
+          <h4>В чём суть</h4>
+          <p>Добровольное согласие с требованиями другого человека, чтобы не ссориться и сохранить спокойствие.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Когда использовать</h4>
+          <p>Когда сам предмет спора для вас не важен, а отношения с человеком намного дороже.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Какие есть минусы</h4>
+          <p>Если уступать постоянно в важных для себя вещах, накопится сильная обида, которая рано или поздно выльется в срыв.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="s5-5">
+      <div class="panel-tag">Уход от разговора</div>
+      <div class="panel-title">Избегание — молчание и откладывание спора</div>
+      <div class="grid-3">
+        <div class="mini-card">
+          <h4>В чём суть</h4>
+          <p>Игнорирование проблемы, перевод темы, молчание или перенос разговора на неопределённый срок.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Когда использовать</h4>
+          <p>Только как временную паузу — чтобы остыть в первые 20 минут злости или не тратить нервы на случайного грубияна.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Какие есть минусы</h4>
+          <p>Сама проблема никуда не исчезает, а продолжает расти без вашего участия.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- РАЗДЕЛ 6 -->
+  <section id="sec-tools">
+    <span class="section-badge">Раздел 06 • Практические приёмы</span>
+    <h2>4 рабочих приёма, которые помогают погасить ссору</h2>
+    <p class="section-sub">Нажмите на любой приём, чтобы открыть инструкцию и сравнить неудачную фразу с правильной.</p>
+
+    <div class="accordion">
+      <div class="acc-item open">
+        <button class="acc-header">
+          <span>01. Назовите чувство собеседника вслух</span>
+          <span class="acc-icon">+</span>
+        </button>
+        <div class="acc-body">
+          <p>Вместо того чтобы спорить с рассерженным человеком, спокойно назовите то, что он сейчас чувствует, начиная со слов <em>«Похоже, что...»</em> или <em>«Кажется, ты...»</em>. Когда человек видит, что его состояние заметили и поняли, злость сразу идёт на спад.</p>
+          <div class="example-pair">
+            <div class="ex-bad"><strong>Как обычно (усиливает ссору):</strong><br>«Не кричи на меня! Ты сам виноват, что не предупредил заранее!»</div>
+            <div class="ex-good"><strong>Правильно (снижает накал):</strong><br>«Похоже, ты злишься, потому что всю нагрузку свалили на тебя и твои усилия не ценят».</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="acc-item">
+        <button class="acc-header">
+          <span>02. Замените вопрос «Почему?» на «Как?» и «Что?»</span>
+          <span class="acc-icon">+</span>
+        </button>
+        <div class="acc-body">
+          <p>Слово <strong>«Почему?»</strong> звучит как обвинение и допрос — собеседник сразу начинает оправдываться и защищаться. Вопросы со словами <strong>«Как?»</strong> или <strong>«Что?»</strong> переключают разговор на поиск выхода.</p>
+          <div class="example-pair">
+            <div class="ex-bad"><strong>Обвинение:</strong><br>«Почему ты опять сорвал все сроки?!»</div>
+            <div class="ex-good"><strong>Поиск решения:</strong><br>«Как нам сейчас перестроить работу, чтобы успеть сдать проект вовремя?»</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="acc-item">
+        <button class="acc-header">
+          <span>03. Говорите о своих чувствах, а не обвиняйте («Я-сообщения»)</span>
+          <span class="acc-icon">+</span>
+        </button>
+        <div class="acc-body">
+          <p>Опишите конкретную ситуацию и свои чувства, не вешая ярлыков на собеседника. С вашими чувствами невозможно поспорить, а вот на оскорбление человек почти всегда ответит ударом.</p>
+          <div class="example-pair">
+            <div class="ex-bad"><strong>Обвинение («Ты-сообщение»):</strong><br>«Ты безответственный эгоист, на тебя вообще нельзя положиться!»</div>
+            <div class="ex-good"><strong>Спокойно («Я-сообщение»):</strong><br>«Когда планы меняются в последний момент, я сильно переживаю, потому что боюсь подвести остальных».</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="acc-item">
+        <button class="acc-header">
+          <span>04. Согласитесь с долей правды и возьмите паузу на 20 минут</span>
+          <span class="acc-icon">+</span>
+        </button>
+        <div class="acc-body">
+          <p><strong>Согласие с частью критики:</strong> если в словах оппонента есть хоть капля правды, спокойно признайте её без оправданий. Когда вы не сопротивляетесь, человеку не с кем бороться, и спор затихает.</p>
+          <p style="margin-top:10px;"><strong>Правило 20 минут:</strong> если оба на взводе, сделайте перерыв на 20 минут. Когда вернётесь к разговору, сядьте не строго напротив друг друга (как на дуэли), а рядом или под углом — так общаться намного спокойнее.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sec-phrases">
+    <span class="section-badge">В конце • Шпаргалка</span>
+    <h2>Как сказать вместо обвинения</h2>
+    <p class="section-sub">Меняем оценку человека на описание ситуации, своих чувств и конкретной просьбы.</p>
+    <div class="phrase-table">
+      <div class="phrase-row"><span class="phrase-bad">«Ты меня вообще не слушаешь»</span><span class="phrase-good">«Мне важно договорить. Можешь выслушать меня до конца?»</span></div>
+      <div class="phrase-row"><span class="phrase-bad">«Ты вечно всё портишь»</span><span class="phrase-good">«Меня расстроило, что произошло. Давай подумаем, как исправить»</span></div>
+      <div class="phrase-row"><span class="phrase-bad">«Делай как хочешь»</span><span class="phrase-good">«Я сейчас злюсь. Давай вернёмся к разговору чуть позже»</span></div>
+      <div class="phrase-row"><span class="phrase-bad">«Это всё из-за тебя»</span><span class="phrase-good">«Давай разберём, что каждый из нас мог сделать иначе»</span></div>
+    </div>
+  </section>
+
+  <section id="sec-test">
+    <span class="section-badge">Практическая проверка</span>
+    <h2>Проверьте, как вы разбираетесь в конфликтах</h2>
+    <p class="section-sub">12 вопросов по теме проекта. После каждого ответа появится пояснение, а в конце — результат и разбор.</p>
+    <div class="quiz-card" id="quizStart">
+      <div class="quiz-intro-grid">
+        <div><strong>12</strong><span>вопросов</span></div>
+        <div><strong>4–5 мин</strong><span>на прохождение</span></div>
+        <div><strong>Сразу</strong><span>обратная связь</span></div>
+      </div>
+      <button class="btn-primary" id="startQuizBtn" type="button">Начать тест →</button>
+    </div>
+    <div class="quiz-card" id="quizPlay" hidden>
+      <div class="quiz-progress-row"><span id="quizProgressText">Вопрос 1 из 12</span><span id="quizScore">Верно: 0</span></div>
+      <div class="quiz-progress"><div id="quizProgressFill"></div></div>
+      <div class="quiz-category" id="quizCategory"></div>
+      <h3 class="quiz-question" id="quizQuestion"></h3>
+      <div class="quiz-options" id="quizOptions"></div>
+      <div class="quiz-feedback" id="quizFeedback" hidden aria-live="polite"><strong id="quizFeedbackTitle"></strong><p id="quizFeedbackText"></p></div>
+      <button class="btn-primary" id="quizNextBtn" type="button" hidden>Следующий вопрос →</button>
+    </div>
+    <div class="quiz-card" id="quizResult" hidden>
+      <div class="quiz-result-score" id="quizFinalScore">0/12</div>
+      <h3 id="quizResultTitle"></h3>
+      <p id="quizResultText" class="section-sub"></p>
+      <div id="quizReview" class="quiz-review"></div>
+      <button class="btn-primary" id="quizRestartBtn" type="button">Пройти ещё раз</button>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <strong>Индивидуальный проект Комаровой Варвары</strong>
+  <span>Тема: «Конфликты и способы их разрешения»</span>
+</footer>
+
+<script>
+// Tabs logic
+document.querySelectorAll(".tabs-bar").forEach(bar => {
+  const buttons = bar.querySelectorAll(".tab-btn");
+  buttons.forEach(btn => {
+    btn.addEventListener("click", () => {
+      const targetId = btn.dataset.tab;
+      buttons.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+
+      const section = bar.closest("section");
+      section.querySelectorAll(".tab-panel").forEach(panel => {
+        panel.classList.toggle("active", panel.id === targetId);
+      });
+    });
+  });
+});
+
+// Escalation slider data (simple language)
+const stages = [
+  {
+    zone: "Уровень I: Оба ещё могут выиграть",
+    zoneClass: "zone-green",
+    title: "1. Упрямство и жёсткие позиции",
+    desc: "Появляется первое напряжение. Взгляды сталкиваются, люди начинают упираться и хуже слышат друг друга, но ещё верят, что всё можно решить спокойным разговором.",
+    advice: "Как остановить: спокойно обсудить ситуацию без упрёков и выяснить, чего на самом деле хочет каждый."
+  },
+  {
+    zone: "Уровень I: Оба ещё могут выиграть",
+    zoneClass: "zone-green",
+    title: "2. Спор ради победы",
+    desc: "Разговор превращается в состязание «кто кого переспорит». Люди ищут слабые места в словах друг друга, а не общее решение.",
+    advice: "Как остановить: вовремя спросить: «Мы сейчас хотим доказать, кто умнее, или решить проблему?»."
+  },
+  {
+    zone: "Уровень I: Оба ещё могут выиграть",
+    zoneClass: "zone-green",
+    title: "3. Слова заканчиваются — начинаются действия",
+    desc: "Стороны решают, что разговоры бесполезны, и начинают действовать молча назло или ставить перед фактом.",
+    advice: "Как остановить: вернуться за стол переговоров и зафиксировать правила, пока действия не нанесли реальный ущерб."
+  },
+  {
+    zone: "Уровень II: Один выиграл — другой проиграл",
+    zoneClass: "zone-amber",
+    title: "4. Поиск союзников и ярлыки",
+    desc: "Люди начинают жаловаться знакомым, собирать «группу поддержки» и вешать друг на друга обидные ярлыки.",
+    advice: "Как остановить: перестать втягивать посторонних и поговорить напрямую один на один."
+  },
+  {
+    zone: "Уровень II: Один выиграл — другой проиграл",
+    zoneClass: "zone-amber",
+    title: "5. Публичное унижение",
+    desc: "Главная цель — выставить соперника в плохом свете перед другими, задеть его гордость и самолюбие.",
+    advice: "Как остановить: здесь уже трудно договориться вдвоём — нужен нейтральный человек (посредник), который поможет вести разговор."
+  },
+  {
+    zone: "Уровень II: Один выиграл — другой проиграл",
+    zoneClass: "zone-amber",
+    title: "6. Угрозы и ультиматумы",
+    desc: "В ход идут жёсткие требования: «Если ты не сделаешь так, то я...». Угрозы загоняют обе стороны в угол.",
+    advice: "Как остановить: взять паузу, убрать ультиматумы и обсудить последствия для обоих."
+  },
+  {
+    zone: "Уровень III: Проигрывают оба",
+    zoneClass: "zone-red",
+    title: "7. Мелкие пакости и вред",
+    desc: "Соперника уже не воспринимают как человека, с которым можно договориться. Главная цель — нанести ему урон, даже если самому станет хуже.",
+    advice: "Как остановить: срочно развести стороны и прекратить прямое общение до полного остывания."
+  },
+  {
+    zone: "Уровень III: Проигрывают оба",
+    zoneClass: "zone-red",
+    title: "8. Попытка полностью сломать оппонента",
+    desc: "Стороны бьют по самым больным местам — по репутации, работе, отношениям с близкими.",
+    advice: "Как остановить: восстановить доверие почти невозможно — требуется жёсткое разделение границ и правил."
+  },
+  {
+    zone: "Уровень III: Проигрывают оба",
+    zoneClass: "zone-red",
+    title: "9. Вместе в пропасть",
+    desc: "Точка невозврата: человеку уже не важно, что он сам всё потеряет, лишь бы соперник тоже пострадал.",
+    advice: "Как остановить: только полное прекращение контакта и решение вопроса через официальные правила или старших."
+  }
+];
+
+const slider = document.getElementById("escalationSlider");
+const scaleStepLabel = document.getElementById("scaleStepLabel");
+const scaleZoneBadge = document.getElementById("scaleZoneBadge");
+const scaleTitle = document.getElementById("scaleTitle");
+const scaleDesc = document.getElementById("scaleDesc");
+const scaleAdvice = document.getElementById("scaleAdvice");
+
+slider.addEventListener("input", () => {
+  const val = parseInt(slider.value, 10);
+  const st = stages[val - 1];
+  scaleStepLabel.textContent = `Ступень ${val} из 9`;
+  scaleZoneBadge.textContent = st.zone;
+  scaleZoneBadge.className = `scale-zone-badge ${st.zoneClass}`;
+  scaleTitle.textContent = st.title;
+  scaleDesc.textContent = st.desc;
+  scaleAdvice.innerHTML = `<strong>${st.advice.split(":")[0]}:</strong>${st.advice.slice(st.advice.indexOf(":") + 1)}`;
+});
+
+// Accordion logic
+document.querySelectorAll(".acc-header").forEach(header => {
+  header.addEventListener("click", () => {
+    const item = header.closest(".acc-item");
+    item.classList.toggle("open");
+  });
+});
+const questions = [
+  {
+    category: "1. Суть конфликта",
+    question: "Что такое конфликт простыми словами?",
+    options: [
+      "Ситуация, когда у людей сталкиваются разные интересы, цели или взгляды, и это вызывает напряжение",
+      "Любой громкий разговор на повышенных тонах",
+      "Ситуация, когда один человек всегда прав, а другой специально мешает"
+    ],
+    correct: 0,
+    explanation: "Конфликт начинается не с крика, а с противоречия: когда два человека хотят разного и не могут сразу совместить свои интересы."
+  },
+  {
+    category: "1. Суть конфликта",
+    question: "Какой конфликт называют конструктивным (полезным)?",
+    options: [
+      "Тот, в котором побеждает самый громкий и настойчивый участник",
+      "Тот, который помогает вскрыть проблему, услышать друг друга и найти лучшее решение",
+      "Тот, который удаётся полностью замолчать и сделать вид, что ничего не произошло"
+    ],
+    correct: 1,
+    explanation: "Конструктивный конфликт направлен на решение задачи, а не на унижение собеседника. После него отношения и работа обычно становятся понятнее."
+  },
+  {
+    category: "2. Причины и развитие",
+    question: "Что обычно служит «искрой» или поводом для начала открытой ссоры?",
+    options: [
+      "Скрытое недовольство, которое копилось месяцами",
+      "Конкретное слово, поступок или мелочь, которая переполнила чашу терпения",
+      "Полное совпадение привычек и взглядов"
+    ],
+    correct: 1,
+    explanation: "Причина — это глубокое противоречие, а повод (инцидент) — конкретная мелочь, с которой спор переходит в открытую фазу."
+  },
+  {
+    category: "2. Причины и развитие",
+    question: "Почему люди чаще всего переходят на личности во время спора?",
+    options: [
+      "Потому что захлёстывают эмоции и хочется защититься или уколоть в ответ вместо обсуждения самой проблемы",
+      "Потому что оскорбления помогают быстрее договориться о правилах",
+      "Потому что у них заранее заготовлен план примирения"
+    ],
+    correct: 0,
+    explanation: "На пике эмоций (стадия разрастания конфликта) человек перестаёт видеть суть задачи и начинает воспринимать собеседника как врага."
+  },
+  {
+    category: "3. Виды конфликтов",
+    question: "Ученик разрывается между желанием пойти гулять с друзьями и необходимостью готовиться к важному экзамену. Какой это вид конфликта?",
+    options: [
+      "Межличностный (между двумя людьми)",
+      "Внутриличностный (борьба мотивов внутри самого человека)",
+      "Межгрупповой (между двумя командами)"
+    ],
+    correct: 1,
+    explanation: "Внутриличностный конфликт происходит внутри самого человека, когда ему нужно выбрать между двумя важными, но несовместимыми желаниями или обязанностями."
+  },
+  {
+    category: "3. Виды конфликтов",
+    question: "Два отдела в компании спорят, кто должен отвечать за новую задачу, потому что в правилах это не прописано. В чём главная причина этого конфликта?",
+    options: [
+      "Личная неприязнь сотрудников",
+      "Нечёткое распределение обязанностей и плохая организация работы",
+      "Нехватка свободного времени на обед"
+    ],
+    correct: 1,
+    explanation: "Это организационный конфликт: люди спорят не из-за плохого характера, а потому что границы ответственности не определены заранее."
+  },
+  {
+    category: "4. Стили поведения в споре",
+    question: "В чём суть стиля «сотрудничество» при решении конфликта?",
+    options: [
+      "Каждый уступает ровно половину, даже если обоим это невыгодно",
+      "Один полностью подчиняется другому ради спокойствия",
+      "Участники вместе ищут вариант, который полностью устроит обе стороны"
+    ],
+    correct: 2,
+    explanation: "Сотрудничество (принцип «выиграл — выиграл») требует времени и диалога, но позволяет учесть главные интересы каждого."
+  },
+  {
+    category: "4. Стили поведения в споре",
+    question: "Чем «компромисс» отличается от «сотрудничества»?",
+    options: [
+      "При компромиссе каждый от чего-то отказывается ради быстрого соглашения, а при сотрудничестве ищут решение без потерь для главных интересов",
+      "Компромисс — это когда один человек уходит от разговора",
+      "Разницы нет, это два названия одного и того же действия"
+    ],
+    correct: 0,
+    explanation: "Компромисс — это взаимные уступки («ни вам, ни нам по максимуму»), он хорош, когда нужно быстро закрыть вопрос. Сотрудничество глубже и выгоднее обоим."
+  },
+  {
+    category: "4. Стили поведения в споре",
+    question: "Когда стиль «избегание» (уход от спора) действительно оправдан?",
+    options: [
+      "Всегда, когда возникает хоть малейшее несогласие",
+      "Когда вопрос пустяковый или обоим нужно сначала остыть, чтобы не наговорить лишнего",
+      "Когда от решения зависит ваше будущее и безопасность"
+    ],
+    correct: 1,
+    explanation: "Взять паузу или не тратить силы на мелочи — разумно. Но если постоянно убегать от важных тем, проблема только вырастет."
+  },
+  {
+    category: "5. Как гасить конфликт",
+    question: "Какая фраза построена по правилу «Я-сообщения» и помогает снизить напряжение?",
+    options: [
+      "«Ты вечно опаздываешь и совсем меня не уважаешь!»",
+      "«Я переживаю и расстраиваюсь, когда встреча начинается позже, потому что у меня сдвигаются все дела»",
+      "«Нормальные люди всегда приходят вовремя, а ты как обычно»"
+    ],
+    correct: 1,
+    explanation: "«Я-сообщение» описывает ваши чувства и конкретную ситуацию без обвинений и ярлыков — собеседнику не нужно защищаться, и ему легче вас услышать."
+  },
+  {
+    category: "5. Как гасить конфликт",
+    question: "Что такое «активное слушание» во время напряжённого разговора?",
+    options: [
+      "Молча ждать паузы, чтобы поскорее высказать свои аргументы",
+      "Внимательно слушать, уточнять («Правильно ли я понял, что...») и не перебивать собеседника",
+      "Сразу перебивать и указывать на ошибки в словах другого человека"
+    ],
+    correct: 1,
+    explanation: "Когда человек видит, что его действительно пытаются понять, уровень злости резко падает, и он сам становится готов слушать."
+  },
+  {
+    category: "5. Как гасить конфликт",
+    question: "Что лучше всего сделать первым делом, если разговор зашёл в тупик и оба собеседника на взводе?",
+    options: [
+      "Вспомнить все старые обиды, чтобы доказать свою правоту",
+      "Сделать паузу на 10–15 минут, выдохнуть и вернуться к разговору в спокойном состоянии",
+      "Повысить голос, чтобы перекричать оппонента"
+    ],
+    correct: 1,
+    explanation: "На пике эмоций мозг плохо ищет решения. Короткий тайм-аут помогает снизить накал и вернуться к обсуждению самой проблемы."
+  }
+]
+let quizIndex = 0, quizScore = 0, quizAnswered = false;
+let quizAnswers = [];
+const quizById = id => document.getElementById(id);
+function startEmbeddedQuiz() {
+  quizIndex = 0; quizScore = 0; quizAnswers = [];
+  quizById("quizStart").hidden = true;
+  quizById("quizResult").hidden = true;
+  quizById("quizPlay").hidden = false;
+  renderEmbeddedQuestion();
+}
+function renderEmbeddedQuestion() {
+  quizAnswered = false;
+  const q = questions[quizIndex];
+  quizById("quizProgressText").textContent = `Вопрос ${quizIndex+1} из ${questions.length}`;
+  quizById("quizScore").textContent = `Верно: ${quizScore}`;
+  quizById("quizProgressFill").style.width = `${quizIndex/questions.length*100}%`;
+  quizById("quizCategory").textContent = q.category;
+  quizById("quizQuestion").textContent = q.question;
+  quizById("quizOptions").innerHTML = "";
+  quizById("quizFeedback").hidden = true;
+  quizById("quizFeedback").classList.remove("good");
+  quizById("quizNextBtn").hidden = true;
+  quizById("quizNextBtn").textContent = quizIndex === questions.length-1 ? "Показать результат →" : "Следующий вопрос →";
+  q.options.forEach((option,i) => {
+    const button = document.createElement("button");
+    button.type = "button"; button.className = "quiz-option";
+    button.textContent = ["А. ","Б. ","В. "][i] + option;
+    button.addEventListener("click", () => selectEmbeddedAnswer(i));
+    quizById("quizOptions").appendChild(button);
+  });
+}
+function selectEmbeddedAnswer(selected) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const q = questions[quizIndex], correct = selected === q.correct;
+  if (correct) quizScore++;
+  quizAnswers.push({q:q.question, chosen:q.options[selected], right:q.options[q.correct], correct});
+  [...quizById("quizOptions").children].forEach((button,i) => {
+    button.disabled = true;
+    if (i === q.correct) button.classList.add("correct");
+    else if (i === selected) button.classList.add("wrong");
+  });
+  quizById("quizScore").textContent = `Верно: ${quizScore}`;
+  quizById("quizFeedbackTitle").textContent = correct ? "Верно!" : "Не совсем так";
+  quizById("quizFeedbackText").textContent = q.explanation;
+  quizById("quizFeedback").hidden = false;
+  if (correct) quizById("quizFeedback").classList.add("good");
+  quizById("quizNextBtn").hidden = false;
+}
+function nextEmbeddedQuestion() {
+  quizIndex++;
+  if (quizIndex < questions.length) renderEmbeddedQuestion();
+  else showEmbeddedResults();
+}
+function showEmbeddedResults() {
+  quizById("quizPlay").hidden = true;
+  quizById("quizResult").hidden = false;
+  const percent = Math.round(quizScore/questions.length*100);
+  quizById("quizFinalScore").textContent = `${quizScore}/${questions.length} · ${percent}%`;
+  quizById("quizResultTitle").textContent = quizScore >= 10 ? "Отличный результат!" : quizScore >= 7 ? "Хороший результат" : "Есть что повторить";
+  quizById("quizResultText").textContent = quizScore >= 10 ? "Вы хорошо ориентируетесь в причинах конфликтов и способах их разрешения." : quizScore >= 7 ? "Основы понятны. Посмотрите разбор ответов, чтобы закрепить материал." : "Вернитесь к разделам сайта и повторите основные понятия и приёмы общения.";
+  quizById("quizReview").innerHTML = "";
+  quizAnswers.forEach((answer,i) => {
+    const item = document.createElement("div");
+    item.className = "quiz-review-item";
+    const title = document.createElement("strong");
+    title.textContent = `${i+1}. ${answer.q}`;
+    const detail = document.createElement("p");
+    detail.textContent = `${answer.correct ? "Верно" : "Ваш ответ: "+answer.chosen+". Правильный ответ: "+answer.right}`;
+    item.append(title,detail); quizById("quizReview").appendChild(item);
+  });
+}
+quizById("startQuizBtn").addEventListener("click", startEmbeddedQuiz);
+quizById("quizNextBtn").addEventListener("click", nextEmbeddedQuestion);
+quizById("quizRestartBtn").addEventListener("click", startEmbeddedQuiz);
+
+</script>
+</body>
+</html>
